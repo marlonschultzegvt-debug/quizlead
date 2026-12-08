@@ -485,7 +485,7 @@ footer .aviso{margin:0 0 12px;text-align:left;font-size:.76rem;color:#A8A8A8}
   <!-- FINAL -->
   <section id="final">
     <h2 id="final-titulo">Recebido!</h2>
-    <p class="msg" id="final-msg">Em até <b style="color:#fff">12h</b> um de nossos consultores entra em contato para confirmar a visita e apresentar sua proposta com a <b style="color:var(--ouro)">condição de Natal</b>: Banco BV em até 96x e 1ª parcela em 120 dias, sujeito a análise de crédito.</p>
+    <p class="msg" id="final-msg">Um de nossos consultores vai entrar em contato para confirmar a visita e apresentar sua proposta com a <b style="color:var(--ouro)">condição de Natal</b>: Banco BV em até 96x e 1ª parcela em 120 dias, sujeito a análise de crédito.</p>
     <div class="resumo">
       <h3>Resumo das suas respostas</h3>
       <div id="resumo-linhas"></div>
@@ -507,7 +507,7 @@ footer .aviso{margin:0 0 12px;text-align:left;font-size:.76rem;color:#A8A8A8}
    Deixe vazio ("") para MODO DEMO (salva só no navegador).  */
 const SUPABASE_URL  = "https://mztmbhrtsczdwxahxrdk.supabase.co";   //
 const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im16dG1iaHJ0c2N6ZHd4YWh4cmRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExODEzMzAsImV4cCI6MjA5Njc1NzMzMH0.X0JVNJ_4sKmL48gtM-rzYKtN6zf0Op-n5syfU7MXYEA";
-const WHATSAPP_WM   = "554491267817";          // ← número oficial WM (com 55+DDD)";   // 
+const WHATSAPP_WM   = "5544991267817";          // ← número oficial WM (com 55+DDD)";   // 
 const LOGO_URL      = "";   // ex.: "logo.png" — vazio usa logo em texto
 const META_PIXEL_ID = "764889844760458";   // vazio = sem Pixel (modo demo)
 
@@ -843,9 +843,9 @@ async function finalizar() {
   document.getElementById('final-titulo').textContent = lead.nome ? `Recebido, ${lead.nome.split(' ')[0]}.` : 'Recebido!';
   const inv = trilha !== 'casa'; // rótulos Interesse/Detalhes
   if (trilha === 'usina' || trilha === 'posto') {
-    document.getElementById('final-msg').innerHTML = 'Em até <b style="color:#fff">12h</b> um especialista entra em contato para confirmar a reunião e apresentar o estudo de investimento.';
+    document.getElementById('final-msg').innerHTML = 'Um especialista vai entrar em contato para confirmar a reunião e apresentar o estudo de investimento.';
   } else if (onde === 'online') {
-    document.getElementById('final-msg').innerHTML = 'Em até <b style="color:#fff">12h</b> um consultor te envia pelo WhatsApp sua proposta com a <b style="color:var(--ouro)">condição de Natal</b>: Banco BV em até 96x e 1ª parcela em 120 dias, sujeito a análise de crédito.';
+    document.getElementById('final-msg').innerHTML = 'Um consultor vai te enviar pelo WhatsApp sua proposta com a <b style="color:var(--ouro)">condição de Natal</b>: Banco BV em até 96x e 1ª parcela em 120 dias, sujeito a análise de crédito.';
   }
 
   const linhas = [
