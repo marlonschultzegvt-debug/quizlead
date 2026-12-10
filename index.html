@@ -915,6 +915,33 @@ function ufDaCidade(txt) {
   return { uf: null, via: 'nenhum' };
 }
 
+// DDD do WhatsApp -> UF (só PR e MS importam; o resto é "fora")
+const DDD_PR = ['41','42','43','44','45','46'], DDD_MS = ['67'];
+function ufDoDdd(tel) {
+  const d = (tel || '').replace(/\D/g, '').slice(0, 2);
+  if (d.length < 2) return null;
+  if (DDD_PR.includes(d)) return 'PR';
+  if (DDD_MS.includes(d)) return 'MS';
+  return 'OUTRA';
+}
+// Atendimento só PR/MS: vale a cidade; se ela não diz o estado, vale o DDD do WhatsApp
+function areaDoLead() {
+  const loc = ufDaCidade(lead.cidade);
+  const uf = loc.uf || ufDoDdd(lead.whatsapp);
+  return { uf, dentro: uf === 'PR' || uf === 'MS' };
+}
+async function foraDaArea(uf) {
+  lead.status = 'Perdido';
+  await atualizarLead({ cidade: lead.cidade, status: 'Perdido', motivo_perda: 'Fora da área (atende só PR e MS)' });
+  pixel('trackCustom', 'LeadForaArea', { estado: uf || 'indefinido' });
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('final').style.display = 'flex';
+  document.getElementById('final-titulo').textContent = 'Obrigado pelo interesse!';
+  document.getElementById('final-msg').innerHTML = 'Por enquanto a WM Energia Solar atende apenas o <b style="color:var(--ouro)">Paraná</b> e o <b style="color:var(--ouro)">Mato Grosso do Sul</b>. Pela cidade informada, não conseguimos fazer a sua instalação.';
+  document.querySelector('#final .resumo').style.display = 'none';
+  document.getElementById('link-zap').style.display = 'none';
+}
+
 // Pixel: só chama se o fbq existir (em produção vem do META_PIXEL_ID; no teste, de um stub)
 // o sufixo de UTM é para o CRM; na tela final e na mensagem do WhatsApp ele não aparece
 const diaSemUtm = () => (lead.dia_visita || '').replace(/ · utm: .*$/, '');
@@ -1150,6 +1177,10 @@ async function avancar() {
       if (leadId) atualizarLead({ dia_visita: lead.dia_visita });
       return finalizar();
     }
+  } else if (campo === 'cidade') {
+    const area = areaDoLead();
+    if (!area.dentro) return foraDaArea(area.uf);
+    if (leadId) atualizarLead({ cidade: lead.cidade });
   } else if (campo === 'whatsapp') await criarLead({ ...lead, dia_visita: lead.dia_visita || ('(não escolheu) · Natal' + sufixoUtm()) });
   else if (leadId && campo !== 'gasto') atualizarLead({ [campo]: lead[campo] });
 
@@ -1166,10 +1197,10 @@ async function finalizar() {
   lead.qualificado = true;
   await atualizarLead({ status: lead.status, qualificado: true });
 
-  // Lead só para PR/MS (ou estado não identificado: na dúvida não perde lead bom); outra UF = LeadForaArea
-  const loc = ufDaCidade(lead.cidade);
-  if (!loc.uf || loc.uf === 'PR' || loc.uf === 'MS') pixel('track', 'Lead', { estado: loc.uf || 'indefinido' });
-  else pixel('trackCustom', 'LeadForaArea', { estado: loc.uf });
+  // Lead só para PR/MS (cidade ou, sem estado na cidade, DDD do WhatsApp); fora disso não chega aqui
+  const area = areaDoLead();
+  if (!area.dentro) return foraDaArea(area.uf);
+  pixel('track', 'Lead', { estado: area.uf });
 
   document.getElementById('quiz').style.display = 'none';
   document.getElementById('final').style.display = 'flex';
