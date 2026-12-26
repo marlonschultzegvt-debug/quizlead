@@ -822,7 +822,7 @@ footer a{color:var(--ambar)}
 
   <footer>
     <div class="rodape-in">
-      <p class="aviso">A economia é uma estimativa e varia de casa para casa: depende do consumo, do tamanho do sistema, do sol no local, da tarifa e das regras da distribuidora, incluindo o Fio B da Lei 14.300, que sobe por etapas até 2028. Valores finais só na proposta. Financiamento pelo Banco BV sujeito a análise de crédito.<br>Fontes: reajuste da Copel, revisão tarifária aprovada pela Aneel, em vigor desde 24/06/2026 (Canal Solar, 24/06/2026; Gazeta do Povo, 25/06/2026). Fio B: Lei nº 14.300/2022, art. 27.</p>
+      <p class="aviso">A economia é uma estimativa e varia de casa para casa: depende do consumo, do tamanho do sistema, do sol no local, da tarifa e das regras da distribuidora, incluindo o Fio B da Lei 14.300, que sobe por etapas até 2028. Os valores da proposta são estimados e só são confirmados depois da análise técnica do local; se for necessária visita técnica, podem mudar. Financiamento pelo Banco BV sujeito a análise de crédito.<br>Fontes: reajuste da Copel, revisão tarifária aprovada pela Aneel, em vigor desde 24/06/2026 (Canal Solar, 24/06/2026; Gazeta do Povo, 25/06/2026). Fio B: Lei nº 14.300/2022, art. 27.</p>
       <p class="aviso aviso-img">Imagens ilustrativas, de banco de imagens (Pexels); não retratam instalações da WM nem clientes. A simulação de energia é ilustrativa e não representa valores de economia.</p>
       <div class="rodape-base">
         <p class="rodape-marca"><b>WM Energia Solar</b> · Energia limpa para o seu futuro</p>
@@ -1214,9 +1214,9 @@ async function finalizar() {
   if (trilha === 'usina' || trilha === 'posto') {
     document.getElementById('final-msg').innerHTML = 'Um especialista vai entrar em contato para confirmar a reunião e apresentar o estudo de investimento.';
   } else if (onde !== 'online' && visitaSobAnalise()) {
-    document.getElementById('final-msg').innerHTML = 'Nossa equipe vai analisar as suas informações e chamar você pelo WhatsApp com a proposta. A visita em casa fica sob análise e só é marcada se for necessária.';
+    document.getElementById('final-msg').innerHTML = 'Nossa equipe vai analisar as suas informações e chamar você pelo WhatsApp com a proposta. Os valores são estimados e só são confirmados depois da análise técnica do local. Se for necessária uma visita, o valor pode mudar.';
   } else if (onde === 'online') {
-    document.getElementById('final-msg').innerHTML = 'Um consultor vai te enviar pelo WhatsApp sua proposta com a <b style="color:var(--ouro)">condição de Natal</b>: Banco BV em até 96x e 1ª parcela em 120 dias, sujeito a análise de crédito.';
+    document.getElementById('final-msg').innerHTML = (visitaSobAnalise() ? 'Os valores são estimados e só são confirmados depois da análise técnica do local. Se for necessária uma visita, o valor pode mudar. ' : '') + 'Um consultor vai te enviar pelo WhatsApp sua proposta com a <b style="color:var(--ouro)">condição de Natal</b>: Banco BV em até 96x e 1ª parcela em 120 dias, sujeito a análise de crédito.';
   }
 
   const linhas = [
