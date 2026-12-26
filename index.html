@@ -983,14 +983,18 @@ function comporInvestimento() {
   }
 }
 
+// Fora de PR/MS a visita não é prometida: a equipe analisa antes (26/12/2026)
+function visitaSobAnalise() { const uf = areaDoLead().uf; return uf !== 'PR' && uf !== 'MS'; }
+function rotuloVisita() { return visitaSobAnalise() ? 'Visita técnica em casa (sob análise)' : 'Visita técnica gratuita em casa'; }
+
 function configurarTrilha() {
   const inv = trilha === 'usina' || trilha === 'posto'; // investidor = reunião; híbrido segue como casa
   const opCasa = document.getElementById('op-onde-casa'), opOnline = document.getElementById('op-onde-online');
   document.getElementById('perg-onde').textContent = inv ? 'Como prefere conversar com um especialista?' : 'Como prefere receber sua proposta?';
   opCasa.firstChild.textContent = inv ? '🤝' : '🏠';
-  opCasa.lastChild.textContent = inv ? 'Reunião presencial' : 'Visita técnica gratuita em casa';
+  opCasa.lastChild.textContent = inv ? 'Reunião presencial' : rotuloVisita();
   opOnline.lastChild.textContent = inv ? 'Reunião online ou pelo WhatsApp' : 'Receber a proposta pelo WhatsApp';
-  document.getElementById('perg-dia').textContent = inv ? 'Melhor dia para a reunião?' : 'Melhor dia para a visita técnica gratuita?';
+  document.getElementById('perg-dia').textContent = inv ? 'Melhor dia para a reunião?' : (visitaSobAnalise() ? 'Se a visita for aprovada, qual o melhor dia?' : 'Melhor dia para a visita técnica gratuita?');
 }
 
 if (LOGO_URL) {
@@ -1158,7 +1162,7 @@ async function avancar() {
   // Natal: marca a origem (campanha + UTM) dentro de dia_visita (aparece no CRM sem mudar o schema)
   if (campo === 'dia_visita') {
     const dia = rotuloOp(et.querySelector('.op.sel') || et.querySelector('.op'));
-    const como = (trilha === 'casa' || trilha === 'hibrido') ? 'em casa' : (onde === 'online' ? 'reunião online' : 'reunião presencial');
+    const como = (trilha === 'casa' || trilha === 'hibrido') ? (visitaSobAnalise() ? 'em casa, sob análise' : 'em casa') : (onde === 'online' ? 'reunião online' : 'reunião presencial');
     lead.dia_visita = `${dia} (${como}) · Natal${sufixoUtm()}`;
   }
 
@@ -1180,6 +1184,7 @@ async function avancar() {
   } else if (campo === 'cidade') {
     const area = areaDoLead();
     if (!area.dentro) return foraDaArea(area.uf);
+    configurarTrilha();
     if (leadId) atualizarLead({ cidade: lead.cidade });
   } else if (campo === 'whatsapp') await criarLead({ ...lead, dia_visita: lead.dia_visita || ('(não escolheu) · Natal' + sufixoUtm()) });
   else if (leadId && campo !== 'gasto') atualizarLead({ [campo]: lead[campo] });
@@ -1208,6 +1213,8 @@ async function finalizar() {
   const inv = trilha !== 'casa'; // rótulos Interesse/Detalhes
   if (trilha === 'usina' || trilha === 'posto') {
     document.getElementById('final-msg').innerHTML = 'Um especialista vai entrar em contato para confirmar a reunião e apresentar o estudo de investimento.';
+  } else if (onde !== 'online' && visitaSobAnalise()) {
+    document.getElementById('final-msg').innerHTML = 'Nossa equipe vai analisar as suas informações e chamar você pelo WhatsApp com a proposta. A visita em casa fica sob análise e só é marcada se for necessária.';
   } else if (onde === 'online') {
     document.getElementById('final-msg').innerHTML = 'Um consultor vai te enviar pelo WhatsApp sua proposta com a <b style="color:var(--ouro)">condição de Natal</b>: Banco BV em até 96x e 1ª parcela em 120 dias, sujeito a análise de crédito.';
   }
