@@ -138,6 +138,11 @@ input:focus{border-color:var(--ouro)}
   font-family:'Archivo',sans-serif;font-weight:800;font-size:1.02rem;color:#fff;
   background:#1FAF38;border-radius:99px;padding:19px;box-shadow:0 8px 24px rgba(31,175,56,.32);margin-bottom:14px;
 }
+/* convite para o simulador (só na trilha casa) */
+.sim-convite{display:none;border:1px solid var(--ouro);border-radius:18px;padding:20px;margin-bottom:26px;background:rgba(245,197,24,.08);text-align:center}
+.sim-convite b{display:block;font-size:1.12rem;margin-bottom:6px}
+.sim-convite p{color:var(--cinza);font-size:.95rem;line-height:1.5;margin-bottom:16px}
+.sim-convite a{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:var(--ouro);color:#14100A;font-weight:700;font-size:1.02rem;border-radius:14px;padding:17px 14px}
 .refazer{
   display:block;width:100%;text-align:center;background:transparent;border:1.5px solid var(--card-borda);
   color:#fff;border-radius:99px;padding:17px;font-size:1rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;
@@ -811,6 +816,11 @@ footer a{color:var(--ambar)}
   <section id="final">
     <h2 id="final-titulo">Recebido!</h2>
     <p class="msg" id="final-msg">Um de nossos consultores vai entrar em contato para confirmar a visita e apresentar sua proposta. Financiamento em até 120x, sujeito a análise de crédito.</p>
+    <div class="sim-convite" id="sim-convite">
+      <b>Quer ver o valor agora?</b>
+      <p>Veja o sistema, o preço e a parcela para o seu imóvel. Leva cerca de 1 minuto.</p>
+      <a id="link-sim" href="#" target="_blank" rel="noopener">Ver minha simulação agora <span aria-hidden="true">→</span></a>
+    </div>
     <div class="resumo">
       <h3>Resumo das suas respostas</h3>
       <div id="resumo-linhas"></div>
@@ -840,6 +850,7 @@ footer a{color:var(--ambar)}
 const SUPABASE_URL  = "https://mztmbhrtsczdwxahxrdk.supabase.co";   //
 const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im16dG1iaHJ0c2N6ZHd4YWh4cmRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExODEzMzAsImV4cCI6MjA5Njc1NzMzMH0.X0JVNJ_4sKmL48gtM-rzYKtN6zf0Op-n5syfU7MXYEA";
 const WHATSAPP_WM   = "5544988213009";          // ← número oficial WM (com 55+DDD)";   // 
+const SIMULADOR_URL = "https://crm.wmenergiasolar.com.br/simulacao";   // vazio = sem o convite no final
 const LOGO_URL      = "";   // ex.: "logo.png" — vazio usa logo em texto
 const META_PIXEL_ID = "764889844760458";   // vazio = sem Pixel (modo demo)
 
@@ -1216,6 +1227,16 @@ async function finalizar() {
     document.getElementById('final-msg').innerHTML = 'Nossa equipe vai analisar as suas informações e chamar você pelo WhatsApp com a proposta. Os valores são estimados e só são confirmados depois da análise técnica do local. Se for necessária uma visita, o valor pode mudar.';
   } else if (onde === 'online') {
     document.getElementById('final-msg').innerHTML = (visitaSobAnalise() ? 'Os valores são estimados e só são confirmados depois da análise técnica do local. Se for necessária uma visita, o valor pode mudar. ' : '') + 'Um consultor vai te enviar pelo WhatsApp sua proposta, com <b style="color:var(--ouro)">até 10% de desconto comprando online</b>. Financiamento em até 120x, sujeito a análise de crédito.';
+  }
+
+  // Simulador: só casa (ele não calcula bateria, usina nem eletroposto). Leva a campanha; nome e telefone não vão no link.
+  if (trilha === 'casa' && SIMULADOR_URL) {
+    const q = new URLSearchParams({ de: 'quiz' });
+    UTM_CHAVES.forEach(k => { if (utm[k] && k !== 'fbclid') q.set(k, utm[k]); });
+    const a = document.getElementById('link-sim');
+    a.href = SIMULADOR_URL + '?' + q;
+    a.onclick = () => pixel('trackCustom', 'QuizVerSimulacao');
+    document.getElementById('sim-convite').style.display = 'block';
   }
 
   const linhas = [
